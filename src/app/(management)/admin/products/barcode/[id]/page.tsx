@@ -63,7 +63,22 @@ export default function BarcodePrintPage({
     product.variants?.[0];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 print:space-y-0 print:m-0 print:p-0">
+      {/* Thermal Label Print Rules (Xprinter XP-T361U: 1.5in x 1in, zero browser header/footer) */}
+      <style>{`
+        @media print {
+          @page {
+            size: 1.5in 1in;
+            margin: 0;
+          }
+          html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 1.5in !important;
+            background: #ffffff !important;
+          }
+        }
+      `}</style>
       {/* Screen Control Bar (Hidden during print) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4 print:hidden">
         <div className="flex items-center gap-3">
@@ -137,10 +152,13 @@ export default function BarcodePrintPage({
       </div>
 
       {/* Printable Sheet (Shown both on screen and styled for print) */}
-      <div className="bg-slate-100 p-6 rounded-2xl flex flex-wrap gap-4 justify-center print:bg-transparent print:p-0">
+      <div className="bg-slate-100 p-6 rounded-2xl flex flex-wrap gap-4 justify-center print:bg-transparent print:p-0 print:m-0 print:block">
         {selectedVariant &&
           Array.from({ length: copies }).map((_, idx) => (
-            <div key={idx} className="print:m-0 print:break-inside-avoid">
+            <div
+              key={idx}
+              className="print:m-0 print:p-0 print:break-inside-avoid print:break-after-page last:print:break-after-auto"
+            >
               <BarcodeLabel
                 productName={customProductName || product.nameEnglish || product.nameBangla}
                 variantName={selectedVariant.nameVariant}

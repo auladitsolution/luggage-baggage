@@ -49,15 +49,15 @@ export default function ManagementLayout({
   }, []);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
+    <div className="flex h-screen overflow-hidden bg-slate-50 print:h-auto print:overflow-visible print:block print:bg-white">
       {/* Desktop Sidebar */}
-      <div className="hidden lg:block h-full flex-shrink-0">
+      <div className="hidden lg:block h-full flex-shrink-0 print:hidden">
         <AdminSidebar />
       </div>
 
       {/* Mobile Drawer Sidebar */}
       {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex print:hidden">
           <div
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileSidebarOpen(false)}
@@ -69,10 +69,12 @@ export default function ManagementLayout({
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <AdminHeader onToggleSidebar={() => setMobileSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-3 xs:p-4 sm:p-6 lg:p-8">
-          <div className="max-w-7xl mx-auto space-y-6">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden print:overflow-visible print:block">
+        <div className="print:hidden">
+          <AdminHeader onToggleSidebar={() => setMobileSidebarOpen(true)} />
+        </div>
+        <main className="flex-1 overflow-y-auto p-3 xs:p-4 sm:p-6 lg:p-8 print:p-0 print:m-0 print:overflow-visible">
+          <div className="max-w-7xl mx-auto space-y-6 print:max-w-none print:m-0 print:p-0 print:space-y-0">
             {children}
           </div>
         </main>
