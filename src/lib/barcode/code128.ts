@@ -19,10 +19,13 @@ const CODE128_PATTERNS: string[] = [
 ];
 
 const START_CODE_B = 104;
+const START_CODE_C = 105;
 const STOP_CODE = 106;
 
 /**
  * Generate SVG string for Code-128 Barcode
+ * Automatically uses Code-128C for even-length numeric strings (compact, high-density),
+ * and falls back to Code-128B for alphanumeric or odd-length strings.
  */
 export function generateBarcodeSVG(text: string, options: {
   height?: number;
@@ -41,17 +44,30 @@ export function generateBarcodeSVG(text: string, options: {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="${height}"></svg>`;
   }
 
-  // Calculate Checksum & codes
-  const codes: number[] = [START_CODE_B];
-  let checkSum = START_CODE_B;
+  // Calculate Checksum & codes: use Code-128C for even-length digits, else Code-128B
+  const isEvenNumeric = /^\d+$/.test(text) && text.length % 2 === 0;
+  const codes: number[] = [];
+  let checkSum = 0;
 
-  for (let i = 0; i < text.length; i++) {
-    const charCode = text.charCodeAt(i);
-    // Code 128B maps ASCII 32 to 126 to values 0 to 94
-    const value = charCode - 32;
-    if (value >= 0 && value <= 95) {
+  if (isEvenNumeric) {
+    codes.push(START_CODE_C);
+    checkSum = START_CODE_C;
+    for (let i = 0; i < text.length; i += 2) {
+      const value = parseInt(text.slice(i, i + 2), 10);
       codes.push(value);
-      checkSum += value * (i + 1);
+      checkSum += value * (i / 2 + 1);
+    }
+  } else {
+    codes.push(START_CODE_B);
+    checkSum = START_CODE_B;
+    for (let i = 0; i < text.length; i++) {
+      const charCode = text.charCodeAt(i);
+      // Code 128B maps ASCII 32 to 126 to values 0 to 94
+      const value = charCode - 32;
+      if (value >= 0 && value <= 95) {
+        codes.push(value);
+        checkSum += value * (i + 1);
+      }
     }
   }
 

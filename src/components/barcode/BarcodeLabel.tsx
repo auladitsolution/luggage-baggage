@@ -30,10 +30,10 @@ export function BarcodeLabel({
   // Generate responsive Code-128 SVG barcode
   const barcodeSvg = useMemo(() => {
     return generateBarcodeSVG(barcode, {
-      height: 24,
+      height: 26,
       barWidth: 1.8,
       showText: true,
-      fontSize: 19,
+      fontSize: 16,
       fontWeight: "900",
     });
   }, [barcode]);
@@ -96,9 +96,9 @@ export function BarcodeLabel({
         )}
       </div>
 
-      {/* Responsive Barcode SVG (fits 100% inside card, zero overflow) */}
+      {/* Responsive Barcode SVG (80% width for compact look while keeping >=0.25mm bars for 203 DPI scanning) */}
       <div
-        className="w-full max-w-full my-0 flex justify-center items-center overflow-hidden [&>svg]:w-full [&>svg]:max-w-full [&>svg]:h-auto [&>svg]:block"
+        className="w-[80%] max-w-full mx-auto my-0 flex justify-center items-center overflow-hidden [&>svg]:w-full [&>svg]:max-w-full [&>svg]:h-auto [&>svg]:block"
         dangerouslySetInnerHTML={{ __html: barcodeSvg }}
       />
 
